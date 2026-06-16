@@ -10,128 +10,55 @@
 
 ---
 
-## How it works
-
-```
- Plain-English Requirements
- "Build a SaaS dashboard for remote teams..."
-              │
-              ▼
- ┌─────────────────────────────────────────────────────────┐
- │                    scaffold-ai pipeline                  │
- │                                                         │
- │  Stage 1 ──► Stage 2 ──► Stage 3 ──► Stage 4 ──► Stage 5│
- │  Parse       Design      Figma       Code         Ship   │
- └─────────────────────────────────────────────────────────┘
-              │
-              ▼
- ┌────────────────────┐   ┌──────────────────────────────┐
- │  Real Figma File   │   │  Complete Next.js Application│
- │  (design spec +    │   │  (all pages, components,     │
- │   color palette +  │   │   API routes, TypeScript)    │
- │   component docs)  │   │   → pushed to GitHub repo    │
- └────────────────────┘   └──────────────────────────────┘
-```
-
----
-
 ## Architecture
 
 ```mermaid
 flowchart TD
-    USER(["🖥️  Browser UI\nRequirements textarea\n+ Live progress stream"])
+    classDef browser  fill:#1e293b,stroke:#334155,color:#94a3b8
+    classDef claude   fill:#6d28d9,stroke:#5b21b6,color:#ffffff
+    classDef figmabox fill:#0369a1,stroke:#075985,color:#ffffff
+    classDef runner   fill:#065f46,stroke:#047857,color:#ffffff
+    classDef artifact fill:#1c1917,stroke:#44403c,color:#a8a29e
 
-    subgraph SERVER["  Express Server · TypeScript · Port 3004  "]
+    BROWSER(["🖥️  Browser\nrequirements input + live log"]):::browser
+
+    subgraph SERVER["  scaffold-ai  ·  Express / TypeScript  "]
         direction TB
-        PIPE["🔀  pipeline.ts\nOrchestrator + SSE emitter"]
-        CONFIG["⚙️  config.ts\nModel · tokens · thinking"]
+        S1["📋  Stage 1\nRequirements Parser\nclaude-sonnet-4-6"]:::claude
+        S2["🎨  Stage 2\nDesign Architect\nclaude-sonnet-4-6"]:::claude
+        S3["✏️  Stage 3\nFigma Generator\nFigma REST API"]:::figmabox
+        S4["⚙️  Stage 4\nCode Generator\nclaude-opus-4-8"]:::claude
+        S5["🚀  Stage 5\nApp Runner\nNode.js · Octokit"]:::runner
+
+        S1 --> S2 --> S3 --> S4 --> S5
     end
 
-    subgraph PIPELINE["  5-Stage AI Pipeline  "]
-        direction TB
-        S1["📋  Stage 1 — Requirements Parser\n─────────────────────────────\nModel: Claude Sonnet 4.6\nOutput: pages · features · data models\n        user flows · tech stack · tone"]
+    FIGMA(["🖌️  Figma File\ndesign spec + comments"]):::artifact
+    APP(["📦  Next.js App\nTailwind · TypeScript"]):::artifact
+    REPO(["🐙  GitHub Repo\nauto-created"]):::artifact
 
-        S2["🎨  Stage 2 — Design Architect\n─────────────────────────────\nModel: Claude Sonnet 4.6\nOutput: color palette · typography\n        component library · page layouts"]
-
-        S3["✏️  Stage 3 — Figma Generator\n─────────────────────────────\nAPI: Figma REST API\nOutput: design spec as structured\n        comments on a real Figma file"]
-
-        S4["⚙️  Stage 4 — Code Generator\n─────────────────────────────\nModel: Claude Opus 4.8 · 32k tokens\nAdaptive thinking enabled\nOutput: all pages · components\n        API routes · lib utilities"]
-
-        S5["🚀  Stage 5 — App Runner\n─────────────────────────────\nNode.js · Octokit\nnpm install · tsc check\nGitHub repo creation + push"]
-    end
-
-    subgraph APIS["  External APIs  "]
-        ANTHROPIC(["🤖 Anthropic API\nclaude-sonnet-4-6\nclaude-opus-4-8"])
-        FIGMA(["🖌️ Figma REST API\napi.figma.com/v1\nfree tier · no Dev seat"])
-        GITHUB(["🐙 GitHub REST API\noctokit\noptional"])
-    end
-
-    subgraph OUTPUTS["  Outputs  "]
-        FIGMAFILE["Figma File\ndesign-spec.json\n+ 6 comment blocks"]
-        APPFILES["Next.js App\ngenerated/project-name/\nall files on disk"]
-        REPO["GitHub Repo\npublic · README\nready to clone"]
-    end
-
-    USER -->|"POST /run-pipeline\nrequirements text"| PIPE
-    PIPE <-->|"SSE events\nlive stage updates"| USER
-    CONFIG -.->|"model config"| PIPE
-    PIPE --> S1 --> S2 --> S3 --> S4 --> S5
-
-    S1 & S2 & S4 <-->|"streaming API calls"| ANTHROPIC
-    S3 <-->|"REST API calls"| FIGMA
-    S5 <-->|"git tree + blobs"| GITHUB
-
-    S3 --> FIGMAFILE
-    S5 --> APPFILES
-    S5 --> REPO
+    BROWSER  -->|"POST /run-pipeline"| S1
+    S5       -.->|"SSE  live events"| BROWSER
+    S3       -->  FIGMA
+    S5       -->  APP
+    S5       -.-> REPO
 ```
 
 ---
 
-## Data flow between stages
+## How it works
 
-```mermaid
-flowchart LR
-    IN(["📝 Raw text\nrequirements"])
+You write a paragraph of business requirements. The pipeline runs 5 sequential AI stages and produces a real Figma design file and a complete, runnable Next.js application.
 
-    subgraph P1["Stage 1"]
-        P1L["ParsedRequirements\n─────────────\nprojectName\npages[]\ncoreFeatures[]\ndataModels[]\nuserFlows[]\ntone · colorTheme"]
-    end
+| Stage | What it does | Model / Tool |
+|---|---|---|
+| **1 · Requirements Parser** | Extracts pages, features, data models, user flows from raw text | Claude Sonnet 4.6 |
+| **2 · Design Architect** | Creates color palette, typography system, component library | Claude Sonnet 4.6 |
+| **3 · Figma Generator** | Posts full design spec as structured comments to a real Figma file | Figma REST API |
+| **4 · Code Generator** | Generates every page, component, API route, and util file | Claude Opus 4.8 |
+| **5 · App Runner** | Writes files to disk, runs `npm install`, creates GitHub repo | Node.js + Octokit |
 
-    subgraph P2["Stage 2"]
-        P2L["DesignSpec\n─────────────\ncolorPalette\ntypography\ncomponents[]\npageLayouts[]\nborderRadius\nshadows[]"]
-    end
-
-    subgraph P3["Stage 3"]
-        P3L["FigmaResult\n─────────────\nfileKey\nfileUrl\nframeIds{}\ncomponentIds{}"]
-    end
-
-    subgraph P4["Stage 4"]
-        P4L["GeneratedApp\n─────────────\nprojectName\noutputDir\nfiles[]\n  path · content · type"]
-    end
-
-    subgraph P5["Stage 5"]
-        P5L["GeneratedApp\n─────────────\n+ githubUrl\n+ manifest.json\n+ design-spec.json"]
-    end
-
-    OUT(["✅ Done"])
-
-    IN --> P1L --> P2L --> P3L --> P4L --> P5L --> OUT
-```
-
----
-
-## Pipeline stages
-
-| # | Stage | Model / Tool | Input | Output |
-|---|---|---|---|---|
-| 1 | Requirements Parser | Claude Sonnet 4.6 | Raw requirements text | Structured JSON spec |
-| 2 | Design Architect | Claude Sonnet 4.6 | Parsed spec | Full design system |
-| 3 | Figma Generator | Figma REST API | Design spec | Real Figma file with comments |
-| 4 | Code Generator | Claude Opus 4.8 | Spec + design + figma URL | Complete Next.js app files |
-| 5 | App Runner | Node.js + Octokit | Generated files | Disk + GitHub repo |
-
-All stages stream progress live to the browser via **Server-Sent Events**.
+All stages stream live progress to the browser via **Server-Sent Events**.
 
 ---
 
@@ -141,11 +68,11 @@ All stages stream progress live to the browser via **Server-Sent Events**.
 scaffold-ai/
 ├── src/
 │   ├── agents/
-│   │   ├── requirements-parser.ts   # Stage 1 — Claude Sonnet
-│   │   ├── design-architect.ts      # Stage 2 — Claude Sonnet
-│   │   ├── figma-generator.ts       # Stage 3 — Figma REST API
-│   │   ├── code-generator.ts        # Stage 4 — Claude Opus
-│   │   └── app-runner.ts            # Stage 5 — Node.js + Octokit
+│   │   ├── requirements-parser.ts   # Stage 1
+│   │   ├── design-architect.ts      # Stage 2
+│   │   ├── figma-generator.ts       # Stage 3
+│   │   ├── code-generator.ts        # Stage 4
+│   │   └── app-runner.ts            # Stage 5
 │   ├── utils/
 │   │   ├── json-extractor.ts        # 4-strategy LLM JSON extraction
 │   │   └── file-extractor.ts        # XML <file> tag parser for code output
@@ -162,8 +89,7 @@ scaffold-ai/
 │       ├── lib/                     # Types, utils, constants
 │       ├── design-spec.json         # Full design spec + Figma metadata
 │       └── pipeline-manifest.json   # Run metadata
-├── .env.example
-└── package.json
+└── .env.example
 ```
 
 ---
@@ -173,7 +99,7 @@ scaffold-ai/
 ### 1 — Clone and install
 
 ```bash
-git clone https://github.com/your-username/scaffold-ai
+git clone https://github.com/asfar95/scaffold-ai
 cd scaffold-ai
 npm install
 cp .env.example .env
@@ -183,20 +109,20 @@ cp .env.example .env
 
 **Anthropic** (required)
 ```
-anthropic.com → API → Create key
+anthropic.com → API Keys → Create key
 ```
 
-**Figma** (required — free account works, no Dev seat needed)
+**Figma** (required — free account, no Dev seat needed)
 ```
 1. figma.com → profile icon → Settings → Security → Generate new token
-2. Create a blank design file → copy key from URL:
-   figma.com/design/THIS_IS_THE_KEY/My-File
+2. Create a blank design file → copy the key from its URL:
+   figma.com/design/THIS_IS_THE_KEY/File-Name
 ```
 
-**GitHub** (optional — enables auto repo creation)
+**GitHub** (optional — enables auto repo creation after code generation)
 ```
 github.com → Settings → Developer settings → Personal access tokens → Fine-grained
-Scopes: Contents (read + write), Metadata (read)
+Scopes needed: Contents (read + write), Metadata (read)
 ```
 
 ### 3 — Configure `.env`
@@ -220,20 +146,17 @@ Open **http://localhost:3004**, paste your requirements, click **Run Pipeline**.
 
 ## Configuration
 
-All model settings are in `.env` — no code changes needed:
+All model settings live in `.env` — no code changes needed:
 
 ```env
-# Which model runs each stage
-MODEL_REQUIREMENTS=claude-sonnet-4-6   # Stage 1 — structured JSON, moderate output
-MODEL_DESIGN=claude-sonnet-4-6          # Stage 2 — structured JSON, moderate output
-MODEL_CODE=claude-opus-4-8              # Stage 4 — keep Opus, 32k token output
+MODEL_REQUIREMENTS=claude-sonnet-4-6   # Stage 1
+MODEL_DESIGN=claude-sonnet-4-6          # Stage 2
+MODEL_CODE=claude-opus-4-8              # Stage 4 — keep Opus for 32k output
 
-# Max output tokens per stage (raise if output gets cut off)
 MAX_TOKENS_REQUIREMENTS=8000
 MAX_TOKENS_DESIGN=8000
 MAX_TOKENS_CODE=32000
 
-# Thinking mode: "adaptive" or "disabled"
 THINKING_REQUIREMENTS=adaptive
 THINKING_DESIGN=adaptive
 THINKING_CODE=adaptive
@@ -243,28 +166,26 @@ THINKING_CODE=adaptive
 
 ## Key engineering decisions
 
-**XML file tags for code output** — The code generator emits `<file path="..." type="...">` tags instead of a JSON array. A single unescaped backtick or backslash in a 32k-token JSON array breaks the entire parse. XML tags have no escaping requirements for code content.
+**XML file tags for code output** — The code generator emits `<file path="..." type="...">` tags instead of a JSON array. A single unescaped backtick or backslash in 32k tokens of JSON breaks the entire parse. XML tags have no escaping requirements for code content.
 
-**4-strategy JSON extraction** — Stages 1 and 2 use a layered extractor: strip markdown fences → direct parse → bracket-count outermost object → bracket-count outermost array. The original greedy regex (`match(/\{[\s\S]*\}/)`) breaks whenever the model wraps output in any surrounding text.
+**4-strategy JSON extraction** — Stages 1 and 2 use a layered extractor: strip markdown fences → direct parse → bracket-count outermost object → bracket-count outermost array. Safer than a greedy regex which breaks whenever the model adds surrounding text.
 
-**Model split by output complexity** — Sonnet handles structured JSON specs (≤8k tokens, deterministic schemas). Opus handles the 32k-token full app generation where both reasoning depth and output length matter.
+**Model split by output size** — Sonnet handles structured JSON specs (≤8k tokens). Opus handles the 32k-token full app generation where both reasoning depth and output length matter.
 
-**Async `exec` instead of `execSync`** — npm install takes ~30s. `execSync` would block the Node.js event loop and freeze all SSE writes during that window.
+**Async `exec` over `execSync`** — npm install takes ~30s. `execSync` blocks the Node.js event loop and freezes all SSE writes during that window.
 
-**Concurrent run guard** — The server returns `429` if a pipeline run is already active, preventing two runs from writing to the same output directory simultaneously.
-
-**Path traversal sanitization** — Every generated file path is resolved and verified to remain inside the project's output directory before writing.
+**Concurrent run guard** — Returns `429` if a pipeline is already running, preventing two runs from writing to the same output directory simultaneously.
 
 ---
 
-## Cost estimate per run
+## Cost per run
 
 | Configuration | Approx. cost |
 |---|---|
-| Default (Sonnet stages 1-2, Opus stage 4) | $1.00 – $2.00 |
+| Default — Sonnet (1-2) + Opus (4) | $1.00 – $2.00 |
 | All Sonnet | $0.30 – $0.60 |
 | All Opus | $3.00 – $5.00 |
 
 ---
 
-*[scaffold-ai](https://github.com/your-username/scaffold-ai) — multi-stage AI pipelines · LLM output parsing · Figma API · real-time SSE streaming*
+*[scaffold-ai](https://github.com/asfar95/scaffold-ai) — multi-stage AI pipelines · LLM output parsing · Figma API · real-time SSE streaming*
