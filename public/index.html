@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>scaffold-ai — Requirements → Figma → App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --surface-2: #1a1a26;
+      --border: #2a2a40;
+      --text: #e8e8f0;
+      --text-dim: #8888aa;
+      --primary: #7c3aed;
+      --primary-light: #a855f7;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── Header ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(10,10,15,0.8);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .logo-text h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .logo-text span {
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .header-badges {
+      display: flex;
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+      border: 1px solid;
+    }
+
+    .badge-purple { border-color: var(--primary); color: var(--primary-light); background: rgba(124,58,237,0.1); }
+    .badge-cyan { border-color: var(--accent); color: var(--accent); background: rgba(6,182,212,0.1); }
+    .badge-green { border-color: var(--success); color: var(--success); background: rgba(16,185,129,0.1); }
+
+    /* ── Main Layout ── */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 40px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 60px 0 48px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-bottom: 24px;
+    }
+
+    .hero-tag::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    h2.hero-title {
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #e8e8f0 30%, var(--primary-light) 70%, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 17px;
+      color: var(--text-dim);
+      max-width: 560px;
+      margin: 0 auto 48px;
+    }
+
+    /* ── Pipeline Flow Diagram ── */
+    .pipeline-flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 56px;
+      flex-wrap: wrap;
+    }
+
+    .flow-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      min-width: 130px;
+      text-align: center;
+      position: relative;
+    }
+
+    .flow-step .icon { font-size: 22px; }
+    .flow-step .label { font-size: 12px; font-weight: 600; color: var(--text); }
+    .flow-step .sublabel { font-size: 10px; color: var(--text-dim); }
+
+    .flow-arrow {
+      color: var(--border);
+      font-size: 20px;
+      padding: 0 4px;
+    }
+
+    /* ── Main Grid ── */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    /* ── Input Panel ── */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-body { padding: 20px; }
+
+    textarea#requirements {
+      width: 100%;
+      min-height: 280px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea#requirements:focus {
+      border-color: var(--primary);
+    }
+
+    .examples-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .example-chip {
+      padding: 5px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 11px;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .example-chip:hover {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
+    .run-btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--primary), #6d28d9);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+      letter-spacing: -0.2px;
+    }
+
+    .run-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 25px rgba(124,58,237,0.4);
+    }
+
+    .run-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ── Pipeline Progress Panel ── */
+    #progress-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stages-list {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stage-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+
+    .stage-item.running {
+      border-color: var(--primary);
+      background: rgba(124,58,237,0.05);
+    }
+
+    .stage-item.complete {
+      border-color: var(--success);
+      background: rgba(16,185,129,0.05);
+    }
+
+    .stage-item.error {
+      border-color: var(--error);
+      background: rgba(239,68,68,0.05);
+    }
+
+    .stage-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .stage-item.running .stage-icon { background: rgba(124,58,237,0.2); border-color: var(--primary); }
+    .stage-item.complete .stage-icon { background: rgba(16,185,129,0.2); border-color: var(--success); }
+    .stage-item.error .stage-icon { background: rgba(239,68,68,0.2); border-color: var(--error); }
+
+    .stage-content { flex: 1; min-width: 0; }
+    .stage-name { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+    .stage-msg { font-size: 12px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stage-item.running .stage-msg { color: var(--primary-light); }
+    .stage-item.complete .stage-msg { color: var(--success); }
+    .stage-item.error .stage-msg { color: var(--error); }
+
+    .stage-status {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    .stage-item.running .stage-status { color: var(--primary-light); }
+    .stage-item.complete .stage-status { color: var(--success); }
+
+    /* ── Log Panel (full width below grid) ── */
+    .log-panel {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    #log-output {
+      padding: 16px 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.8;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .log-line { display: flex; gap: 12px; align-items: flex-start; }
+    .log-time { color: var(--border); flex-shrink: 0; }
+    .log-text.info { color: var(--text-dim); }
+    .log-text.running { color: var(--accent); }
+    .log-text.complete { color: var(--success); }
+    .log-text.error { color: var(--error); }
+    .log-text.stage-marker {
+      color: var(--primary-light);
+      font-weight: 600;
+    }
+
+    /* ── Result Panel ── */
+    #result-panel {
+      margin-top: 24px;
+      display: none;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding: 20px;
+    }
+
+    .result-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .result-card h4 {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+    }
+
+    .result-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -1px;
+    }
+
+    .result-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    .result-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: var(--primary);
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 12px;
+      transition: background 0.15s;
+    }
+
+    .result-link:hover { background: #6d28d9; }
+
+    /* ── Color swatch preview ── */
+    .color-swatches {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.1);
+      title: attr(title);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .result-grid { grid-template-columns: 1fr 1fr; }
+      h2.hero-title { font-size: 34px; }
+      header { padding: 16px 20px; }
+      .container { padding: 24px 20px; }
+    }
+
+    /* ── Scrollbar styling ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div class="logo-text">
+      <h1>scaffold-ai</h1>
+      <span>Requirements → Figma → App</span>
+    </div>
+  </div>
+  <div class="header-badges">
+    <span class="badge badge-purple">Claude Opus 4.8</span>
+    <span class="badge badge-cyan">Figma API</span>
+    <span class="badge badge-green">Next.js</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="hero">
+    <div class="hero-tag">5-Stage AI Pipeline</div>
+    <h2 class="hero-title">Business Requirements<br/>→ Figma → App</h2>
+    <p class="hero-sub">
+      Write plain-English requirements. Watch Claude parse them, design a system,
+      create a real Figma file, and generate a complete Next.js application — live.
+    </p>
+  </div>
+
+  <!-- Pipeline Flow Diagram -->
+  <div class="pipeline-flow">
+    <div class="flow-step">
+      <div class="icon">📋</div>
+      <div class="label">Requirements</div>
+      <div class="sublabel">Claude parses</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="icon">🎨</div>
+      <div class="label">Design System</div>
+      <div class="sublabel">Colors & components</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="icon">✏️</div>
+      <div class="label">Figma File</div>
+      <div class="sublabel">Real API call</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="icon">⚙️</div>
+      <div class="label">Code Generation</div>
+      <div class="sublabel">Next.js + Tailwind</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="icon">🚀</div>
+      <div class="label">GitHub Repo</div>
+      <div class="sublabel">Ready to run</div>
+    </div>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="main-grid">
+
+    <!-- Input Panel -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">📋 Business Requirements</div>
+        <span id="char-count" style="font-size:11px;color:var(--text-dim)">0 chars</span>
+      </div>
+      <div class="panel-body">
+        <textarea
+          id="requirements"
+          placeholder="Describe your application in plain English...
+
+Example:
+Build a project management tool for remote software teams.
+Users need to create projects, assign tasks to team members,
+track progress with a Kanban board, and get deadline reminders.
+Include a team dashboard with analytics, time tracking, and
+integrations with GitHub for linking commits to tasks."
+        ></textarea>
+        <div class="examples-row">
+          <span class="example-chip" onclick="loadExample('saas')">SaaS Dashboard</span>
+          <span class="example-chip" onclick="loadExample('marketplace')">Marketplace</span>
+          <span class="example-chip" onclick="loadExample('health')">Health App</span>
+          <span class="example-chip" onclick="loadExample('learning')">Learning Platform</span>
+        </div>
+        <button class="run-btn" id="run-btn" onclick="runPipeline()">
+          <div class="spinner" id="spinner"></div>
+          <span id="btn-text">⚡ Run Pipeline</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Panel -->
+    <div class="panel" id="progress-panel">
+      <div class="panel-header">
+        <div class="panel-title">🔄 Pipeline Progress</div>
+        <span id="elapsed" style="font-size:11px;color:var(--text-dim)"></span>
+      </div>
+      <div class="stages-list" id="stages-list">
+        <div class="stage-item" data-stage="1">
+          <div class="stage-icon">📋</div>
+          <div class="stage-content">
+            <div class="stage-name">Stage 1 — Requirements Parser</div>
+            <div class="stage-msg">Waiting...</div>
+          </div>
+          <div class="stage-status">pending</div>
+        </div>
+        <div class="stage-item" data-stage="2">
+          <div class="stage-icon">🎨</div>
+          <div class="stage-content">
+            <div class="stage-name">Stage 2 — Design Architect</div>
+            <div class="stage-msg">Waiting...</div>
+          </div>
+          <div class="stage-status">pending</div>
+        </div>
+        <div class="stage-item" data-stage="3">
+          <div class="stage-icon">✏️</div>
+          <div class="stage-content">
+            <div class="stage-name">Stage 3 — Figma Generator</div>
+            <div class="stage-msg">Waiting...</div>
+          </div>
+          <div class="stage-status">pending</div>
+        </div>
+        <div class="stage-item" data-stage="4">
+          <div class="stage-icon">⚙️</div>
+          <div class="stage-content">
+            <div class="stage-name">Stage 4 — Code Generator</div>
+            <div class="stage-msg">Waiting...</div>
+          </div>
+          <div class="stage-status">pending</div>
+        </div>
+        <div class="stage-item" data-stage="5">
+          <div class="stage-icon">🚀</div>
+          <div class="stage-content">
+            <div class="stage-name">Stage 5 — App Runner</div>
+            <div class="stage-msg">Waiting...</div>
+          </div>
+          <div class="stage-status">pending</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-grid -->
+
+  <!-- Live Log -->
+  <div class="log-panel">
+    <div class="panel-header">
+      <div class="panel-title">🖥️ Live Log</div>
+      <button onclick="document.getElementById('log-output').innerHTML=''" style="background:none;border:1px solid var(--border);border-radius:6px;color:var(--text-dim);font-size:11px;padding:4px 10px;cursor:pointer;">Clear</button>
+    </div>
+    <div id="log-output">
+      <div class="log-line">
+        <span class="log-time">--:--:--</span>
+        <span class="log-text info">Pipeline ready. Enter requirements and click Run.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result Panel -->
+  <div id="result-panel">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🎉 Pipeline Complete</div>
+        <span id="total-time" style="font-size:12px;color:var(--success)"></span>
+      </div>
+      <div class="result-grid" id="result-grid"></div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+  const EXAMPLES = {
+    saas: `Build a SaaS analytics dashboard for e-commerce businesses.
+Store owners need to track sales, revenue trends, customer acquisition, and inventory levels in real-time.
+Include a dashboard with charts, a product catalog management system, customer segmentation,
+automated reports sent weekly, and team collaboration with role-based access (admin, analyst, viewer).
+Target users: small to medium online store owners, e-commerce managers.`,
+
+    marketplace: `Create a freelance marketplace connecting designers with startup clients.
+Freelancers can create profiles showcasing their portfolio, set hourly rates, and bid on projects.
+Clients can post projects with requirements and budgets, review proposals, and hire freelancers.
+Include a messaging system, milestone-based payment releases, review and rating system,
+and an admin panel for dispute resolution. Add search and filters for skills, price, and ratings.`,
+
+    health: `Build a personal health and fitness tracking app for busy professionals.
+Users log workouts, meals, water intake, and sleep quality daily. The app shows progress
+toward weekly goals with streaks and achievements. Include a workout library with video guides,
+meal planning with nutritional info, integration with wearables, and a community feed to
+share progress. Add a premium tier with AI-powered coaching and personalized meal plans.`,
+
+    learning: `Create an online learning platform for programming courses.
+Instructors can upload video lessons, quizzes, and coding exercises. Students enroll in courses,
+track completion progress, submit assignments, and earn certificates.
+Include a code playground in the browser, peer review for assignments, discussion forums
+per lesson, live Q&A sessions, and a leaderboard. Support multiple programming languages
+in the code editor and offer team plans for bootcamps.`
+  };
+
+  function loadExample(key) {
+    document.getElementById('requirements').value = EXAMPLES[key];
+    updateCharCount();
+  }
+
+  function updateCharCount() {
+    const len = document.getElementById('requirements').value.length;
+    document.getElementById('char-count').textContent = `${len} chars`;
+  }
+
+  document.getElementById('requirements').addEventListener('input', updateCharCount);
+
+  let startTime = null;
+  let elapsedTimer = null;
+
+  function updateElapsed() {
+    if (!startTime) return;
+    const secs = Math.round((Date.now() - startTime) / 1000);
+    const m = Math.floor(secs / 60).toString().padStart(2, '0');
+    const s = (secs % 60).toString().padStart(2, '0');
+    document.getElementById('elapsed').textContent = `${m}:${s}`;
+  }
+
+  function log(msg, type = 'info', timestamp = null) {
+    const output = document.getElementById('log-output');
+    const time = timestamp
+      ? new Date(timestamp).toTimeString().slice(0, 8)
+      : new Date().toTimeString().slice(0, 8);
+    const div = document.createElement('div');
+    div.className = 'log-line';
+    div.innerHTML = `<span class="log-time">${time}</span><span class="log-text ${type}">${escapeHtml(msg)}</span>`;
+    output.appendChild(div);
+    output.scrollTop = output.scrollHeight;
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function updateStage(stageNum, status, msg) {
+    const el = document.querySelector(`[data-stage="${stageNum}"]`);
+    if (!el) return;
+    el.className = `stage-item ${status}`;
+    el.querySelector('.stage-msg').textContent = msg;
+    el.querySelector('.stage-status').textContent = status;
+  }
+
+  const STAGE_ICONS = {
+    1: '📋', 2: '🎨', 3: '✏️', 4: '⚙️', 5: '🚀'
+  };
+
+  async function runPipeline() {
+    const requirements = document.getElementById('requirements').value.trim();
+    if (requirements.length < 20) {
+      alert('Please enter at least 20 characters of requirements');
+      return;
+    }
+
+    // Reset UI
+    document.getElementById('run-btn').disabled = true;
+    document.getElementById('spinner').style.display = 'block';
+    document.getElementById('btn-text').textContent = 'Running Pipeline...';
+    document.getElementById('result-panel').style.display = 'none';
+    document.getElementById('log-output').innerHTML = '';
+
+    for (let i = 1; i <= 5; i++) {
+      updateStage(i, '', 'Waiting...');
+    }
+
+    startTime = Date.now();
+    elapsedTimer = setInterval(updateElapsed, 1000);
+
+    log('Pipeline started — streaming events via SSE', 'running');
+
+    try {
+      const response = await fetch('/run-pipeline', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requirements })
+      });
+
+      if (!response.ok) {
+        const err = await response.json();
+        log(`Server error: ${err.error}`, 'error');
+        return;
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() ?? '';
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const raw = line.slice(6);
+          if (!raw.trim()) continue;
+
+          try {
+            const event = JSON.parse(raw);
+            handleEvent(event);
+          } catch {
+            // ignore parse errors
+          }
+        }
+      }
+    } catch (err) {
+      log(`Connection error: ${err.message}`, 'error');
+    } finally {
+      clearInterval(elapsedTimer);
+      document.getElementById('run-btn').disabled = false;
+      document.getElementById('spinner').style.display = 'none';
+      document.getElementById('btn-text').textContent = '⚡ Run Pipeline';
+    }
+  }
+
+  function handleEvent(event) {
+    const { stage, stageName, status, message, data, timestamp } = event;
+
+    if (stage > 0) {
+      const logType = status === 'complete' ? 'complete' : status === 'error' ? 'error' : status === 'starting' ? 'stage-marker' : 'running';
+      const prefix = status === 'starting' ? `▶ Stage ${stage}:` : status === 'complete' ? `✓ Stage ${stage}:` : `  `;
+      log(`${prefix} ${message}`, logType, timestamp);
+      updateStage(stage, status === 'starting' ? 'running' : status, message);
+
+      // Show data snippets after each stage
+      if (status === 'complete' && data) {
+        if (stage === 1 && data.colors) {
+          // color preview after design stage
+        }
+        if (stage === 3 && data.fileUrl) {
+          log(`  → Figma: ${data.fileUrl}`, 'complete', timestamp);
+        }
+        if (stage === 4 && data.breakdown) {
+          const b = data.breakdown;
+          log(`  → ${b.pages} pages, ${b.components} components, ${b.api} API routes`, 'info', timestamp);
+        }
+        if (stage === 5 && data.githubUrl) {
+          log(`  → GitHub: ${data.githubUrl}`, 'complete', timestamp);
+        }
+      }
+    } else {
+      // Final stage (stage 0)
+      if (status === 'complete' && data) {
+        log('', 'info');
+        log('━━━ PIPELINE COMPLETE ━━━', 'complete', timestamp);
+        log(message, 'complete', timestamp);
+        showResult(data, message);
+      } else if (status === 'error') {
+        log(`✗ ${message}`, 'error', timestamp);
+      }
+    }
+  }
+
+  function showResult(data, summaryMsg) {
+    const panel = document.getElementById('result-panel');
+    const grid = document.getElementById('result-grid');
+    const totalTimeEl = document.getElementById('total-time');
+
+    if (data.totalDuration) {
+      totalTimeEl.textContent = `Completed in ${data.totalDuration}s`;
+    }
+
+    const { requirements: req, design, figma, app } = data;
+
+    grid.innerHTML = `
+      <div class="result-card">
+        <h4>Project</h4>
+        <div class="result-value">${req?.projectName ?? '—'}</div>
+        <div class="result-sub">${req?.pages?.length ?? 0} pages · ${req?.coreFeatures?.length ?? 0} features</div>
+        ${figma?.fileUrl ? `<a class="result-link" href="${figma.fileUrl}" target="_blank">Open in Figma ↗</a>` : ''}
+      </div>
+
+      <div class="result-card">
+        <h4>Design System</h4>
+        <div class="result-value">${design?.components?.length ?? 0}</div>
+        <div class="result-sub">components generated</div>
+        <div class="color-swatches" id="color-swatches"></div>
+      </div>
+
+      <div class="result-card">
+        <h4>Generated App</h4>
+        <div class="result-value">${app?.files?.length ?? 0}</div>
+        <div class="result-sub">files · Next.js + Tailwind</div>
+        ${app?.githubUrl ? `<a class="result-link" href="${app.githubUrl}" target="_blank">View on GitHub ↗</a>` : `<div style="font-size:11px;color:var(--text-dim);margin-top:8px">Output: ${app?.outputDir ?? ''}</div>`}
+      </div>
+    `;
+
+    // Render color swatches
+    if (design?.colorPalette) {
+      const swatchContainer = document.getElementById('color-swatches');
+      Object.entries(design.colorPalette).slice(0, 8).forEach(([name, hex]) => {
+        const s = document.createElement('div');
+        s.className = 'swatch';
+        s.style.background = hex;
+        s.title = `${name}: ${hex}`;
+        swatchContainer.appendChild(s);
+      });
+    }
+
+    panel.style.display = 'block';
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+
+</body>
+</html>
